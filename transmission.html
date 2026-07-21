@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transmission — Prompt Strength Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #12161a;
+    --panel: #1a2026;
+    --panel-alt: #202830;
+    --border: #2b333c;
+    --text: #ece8de;
+    --muted: #8b939c;
+    --amber: #e2a03f;
+    --amber-dim: #7a5e2c;
+    --red: #c1584a;
+    --green: #6fa37e;
+    --display: 'Space Grotesk', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  *{ box-sizing: border-box; }
+  html, body{
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    min-height: 100vh;
+  }
+  .wrap{
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+  /* header */
+  .masthead{
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px;
+    margin-bottom: 32px;
+  }
+  .masthead h1{
+    font-family: var(--display);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+  .masthead h1 span{ color: var(--amber); }
+  .masthead .tag{
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .freq{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+  }
+  .freq b{ color: var(--amber); font-weight: 600; }
+
+  /* situation panel */
+  .panel{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .panel::before{
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--amber);
+    border-radius: 4px 0 0 4px;
+  }
+  .panel-label{
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--amber);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .dot{
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+    display: inline-block;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%, 100%{ opacity: 1; }
+    50%{ opacity: 0.25; }
+  }
+  .situation-text{
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--text);
+    min-height: 52px;
+  }
+  .situation-meta{
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .chip{
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 3px;
+  }
+  .row-actions{
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+  button{
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.15s ease;
+  }
+  .btn-ghost{
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 9px 16px;
+  }
+  .btn-ghost:hover{
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .btn-primary{
+    background: var(--amber);
+    border: 1px solid var(--amber);
+    color: #14181c;
+    font-weight: 600;
+    padding: 12px 22px;
+  }
+  .btn-primary:hover{ filter: brightness(1.08); }
+  .btn-primary:disabled, .btn-ghost:disabled{
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* input panel */
+  textarea{
+    width: 100%;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 16px;
+    min-height: 130px;
+    resize: vertical;
+  }
+  textarea:focus{
+    outline: none;
+    border-color: var(--amber);
+  }
+  textarea::placeholder{ color: var(--muted); }
+  .input-foot{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+  }
+  .char-count{
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* results */
+  .results{
+    display: none;
+    margin-top: 28px;
+  }
+  .results.show{ display: block; }
+  .signal-row{
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    padding: 26px 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 20px;
+  }
+  .gauge-wrap{ flex-shrink: 0; position: relative; width: 150px; height: 150px; }
+  .gauge-num{
+    position: absolute;
+    top: 52%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .gauge-num .n{
+    font-family: var(--display);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .gauge-num .band{
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .signal-summary h2{
+    font-family: var(--display);
+    font-size: 18px;
+    margin: 0 0 8px;
+  }
+  .signal-summary p{
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .breakdown{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  .breakdown-title{
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .crit{
+    display: grid;
+    grid-template-columns: 140px 1fr 34px;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .crit:last-child{ margin-bottom: 0; }
+  .crit-name{
+    font-size: 13px;
+    color: var(--text);
+  }
+  .crit-track{
+    height: 6px;
+    background: var(--panel-alt);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .crit-fill{
+    height: 100%;
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .crit-score{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .rewrite{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 22px 24px;
+  }
+  .rewrite-title{
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 12px;
+  }
+  .rewrite-body{
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--text);
+    white-space: pre-wrap;
+    border-left: 2px solid var(--green);
+    padding-left: 14px;
+  }
+
+  .loading{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--amber);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  .spinner{
+    width: 12px; height: 12px;
+    border: 2px solid var(--amber-dim);
+    border-top-color: var(--amber);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  .error-msg{
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--red);
+    margin-top: 10px;
+  }
+
+  @media (max-width: 560px){
+    .signal-row{ flex-direction: column; text-align: center; }
+    .crit{ grid-template-columns: 100px 1fr 30px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <h1>TRANSMISSION<span>_</span></h1>
+      <div class="tag">prompt strength trainer</div>
+    </div>
+    <div class="freq">CH <b>01</b> · SIGNAL DRILL</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label"><span class="dot"></span>Incoming Situation</div>
+    <div class="situation-text" id="situationText">Tune in to receive your first situation.</div>
+    <div class="situation-meta" id="situationMeta"></div>
+    <div class="row-actions">
+      <button class="btn-ghost" id="newSituationBtn">New Situation</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label"><span class="dot" style="animation:none;opacity:1;"></span>Your Transmission</div>
+    <textarea id="promptInput" placeholder="Write the prompt you'd send an AI to handle the situation above..."></textarea>
+    <div class="input-foot">
+      <span class="char-count" id="charCount">0 characters</span>
+      <button class="btn-primary" id="scoreBtn">Send &amp; Score</button>
+    </div>
+    <div id="scoreLoading"></div>
+    <div id="scoreError"></div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="signal-row">
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 150 150" width="150" height="150">
+          <circle cx="75" cy="75" r="62" fill="none" stroke="#202830" stroke-width="10"/>
+          <circle id="gaugeArc" cx="75" cy="75" r="62" fill="none" stroke="#e2a03f" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="389.6"
+                  transform="rotate(-90 75 75)" style="transition: stroke-dashoffset 0.9s cubic-bezier(0.22,1,0.36,1), stroke 0.4s;"/>
+        </svg>
+        <div class="gauge-num">
+          <div class="n" id="scoreNum">0</div>
+          <div class="band" id="scoreBand">—</div>
+        </div>
+      </div>
+      <div class="signal-summary">
+        <h2>Signal Report</h2>
+        <p id="summaryText">Your evaluation will appear here.</p>
+      </div>
+    </div>
+
+    <div class="breakdown">
+      <div class="breakdown-title">Signal Breakdown</div>
+      <div id="critList"></div>
+    </div>
+
+    <div class="rewrite">
+      <div class="rewrite-title">Stronger Transmission</div>
+      <div class="rewrite-body" id="rewriteText">—</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+const MODEL = "claude-sonnet-4-6";
+
+const situationText = document.getElementById('situationText');
+const situationMeta = document.getElementById('situationMeta');
+const newSituationBtn = document.getElementById('newSituationBtn');
+const promptInput = document.getElementById('promptInput');
+const charCount = document.getElementById('charCount');
+const scoreBtn = document.getElementById('scoreBtn');
+const scoreLoading = document.getElementById('scoreLoading');
+const scoreError = document.getElementById('scoreError');
+const results = document.getElementById('results');
+const gaugeArc = document.getElementById('gaugeArc');
+const scoreNum = document.getElementById('scoreNum');
+const scoreBand = document.getElementById('scoreBand');
+const summaryText = document.getElementById('summaryText');
+const critList = document.getElementById('critList');
+const rewriteText = document.getElementById('rewriteText');
+
+let currentSituation = null;
+const CIRCUMFERENCE = 389.6;
+
+promptInput.addEventListener('input', () => {
+  charCount.textContent = promptInput.value.length + ' characters';
+});
+
+function stripFences(s){
+  return s.replace(/```json/gi, '').replace(/```/g, '').trim();
+}
+
+async function callClaude(systemPrompt, userPrompt){
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userPrompt }]
+    })
+  });
+  if(!res.ok){
+    throw new Error('API request failed (' + res.status + ')');
+  }
+  const data = await res.json();
+  const text = (data.content || [])
+    .map(b => b.type === 'text' ? b.text : '')
+    .filter(Boolean)
+    .join('\n');
+  return stripFences(text);
+}
+
+const DOMAIN_POOL = [
+  'software debugging', 'business strategy', 'creative writing', 'data analysis',
+  'customer support', 'academic research', 'personal finance', 'travel planning',
+  'marketing copy', 'legal document review', 'recipe development', 'career advice',
+  'product design', 'classroom teaching', 'health and fitness', 'event planning'
+];
+
+async function loadSituation(){
+  newSituationBtn.disabled = true;
+  situationText.textContent = 'Tuning receiver...';
+  situationMeta.innerHTML = '';
+  results.classList.remove('show');
+  scoreError.innerHTML = '';
+
+  const domain = DOMAIN_POOL[Math.floor(Math.random() * DOMAIN_POOL.length)];
+
+  const system = "You invent short, realistic everyday situations where a person needs to write a prompt for an AI assistant to get real help. Respond with ONLY raw JSON, no markdown fences, no preamble. Schema: {\"situation\": string (2-3 sentences, second person, describing the person's real-world circumstance and what they need help with, but NOT the prompt itself), \"domain\": string (2-3 words), \"difficulty\": string (one of: Easy, Medium, Hard)}.";
+  const user = "Invent one fresh situation loosely inspired by the theme '" + domain + "'. Make it specific and concrete (names, numbers, or constraints where natural), not generic. The person has not yet written their prompt \u2014 that's their job.";
+
+  try{
+    const raw = await callClaude(system, user);
+    const parsed = JSON.parse(raw);
+    currentSituation = parsed;
+    situationText.textContent = parsed.situation;
+    situationMeta.innerHTML =
+      '<span class="chip">' + parsed.domain + '</span>' +
+      '<span class="chip">' + parsed.difficulty + '</span>';
+  }catch(err){
+    situationText.textContent = 'Signal lost \u2014 could not generate a situation.';
+    scoreError.innerHTML = '<div class="error-msg">' + err.message + '</div>';
+  }finally{
+    newSituationBtn.disabled = false;
+  }
+}
+
+function bandForScore(score){
+  if(score < 40) return { label: 'WEAK', color: '#c1584a' };
+  if(score < 65) return { label: 'DEVELOPING', color: '#e2a03f' };
+  if(score < 85) return { label: 'STRONG', color: '#e2a03f' };
+  return { label: 'EXCELLENT', color: '#6fa37e' };
+}
+
+function renderResults(evalData){
+  const score = Math.max(0, Math.min(100, Math.round(evalData.overall_score)));
+  const band = bandForScore(score);
+
+  scoreNum.textContent = score;
+  scoreBand.textContent = band.label;
+  scoreBand.style.color = band.color;
+  gaugeArc.style.stroke = band.color;
+
+  const offset = CIRCUMFERENCE - (CIRCUMFERENCE * score / 100);
+  requestAnimationFrame(() => {
+    gaugeArc.style.strokeDashoffset = offset;
+  });
+
+  summaryText.textContent = evalData.summary;
+
+  critList.innerHTML = '';
+  (evalData.criteria || []).forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'crit';
+    const critScore = Math.max(0, Math.min(10, Math.round(c.score)));
+    const fillColor = critScore < 4 ? '#c1584a' : (critScore < 7 ? '#e2a03f' : '#6fa37e');
+    row.innerHTML =
+      '<div class="crit-name">' + c.name + '</div>' +
+      '<div class="crit-track"><div class="crit-fill" style="width:0%;background:' + fillColor + ';"></div></div>' +
+      '<div class="crit-score">' + critScore + '/10</div>';
+    critList.appendChild(row);
+    requestAnimationFrame(() => {
+      row.querySelector('.crit-fill').style.width = (critScore * 10) + '%';
+    });
+  });
+
+  rewriteText.textContent = evalData.improved_prompt || '\u2014';
+
+  results.classList.add('show');
+}
+
+async function scorePrompt(){
+  const userPrompt = promptInput.value.trim();
+  scoreError.innerHTML = '';
+
+  if(!currentSituation){
+    scoreError.innerHTML = '<div class="error-msg">Load a situation first.</div>';
+    return;
+  }
+  if(!userPrompt){
+    scoreError.innerHTML = '<div class="error-msg">Write a prompt before sending.</div>';
+    return;
+  }
+
+  scoreBtn.disabled = true;
+  scoreLoading.innerHTML = '<div class="loading"><span class="spinner"></span>Scoring transmission...</div>';
+  results.classList.remove('show');
+
+  const system = "You are a rigorous prompt-engineering coach. Given a real-world situation and a prompt the user wrote to address it, evaluate how strong the prompt is. Judge on: Clarity (is the ask unambiguous), Context (does it give the AI what it needs to know), Specificity (concrete details, not vague), Constraints & Format (does it specify format, length, tone, or other constraints), Goal Alignment (does it actually address the situation's real need). Respond with ONLY raw JSON, no markdown fences, no preamble. Schema: {\"overall_score\": number (0-100), \"summary\": string (2-3 sentences, direct and specific to this prompt, in second person), \"criteria\": [{\"name\": string, \"score\": number (0-10)} \u00d7 5, matching the five criteria above], \"improved_prompt\": string (a rewritten, stronger version of the user's prompt for the same situation, ready to send to an AI)}.";
+  const user = "SITUATION:\n" + currentSituation.situation + "\n\nUSER'S PROMPT:\n" + userPrompt;
+
+  try{
+    const raw = await callClaude(system, user);
+    const parsed = JSON.parse(raw);
+    renderResults(parsed);
+  }catch(err){
+    scoreError.innerHTML = '<div class="error-msg">Could not score that transmission: ' + err.message + '</div>';
+  }finally{
+    scoreBtn.disabled = false;
+    scoreLoading.innerHTML = '';
+  }
+}
+
+newSituationBtn.addEventListener('click', loadSituation);
+scoreBtn.addEventListener('click', scorePrompt);
+
+loadSituation();
+</script>
+</body>
+</html>
